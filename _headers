@@ -8,3 +8,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
+/category/*
+  Cache-Control: public, max-age=0, must-revalidate
+/product/*
+  Cache-Control: public, max-age=0, must-revalidate

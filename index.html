@@ -255,6 +255,22 @@ try{var __c=JSON.parse(localStorage.getItem('al_ameer_config_v5')||'null');windo
         </button>
     </div>
 
+
+    <!-- تسوق حسب القسم (روابط داخلية ثابتة لمحركات البحث) -->
+    <style>
+    #storeCategoriesSection{max-width:80rem;margin:28px auto 0;padding:0 16px}
+    #storeCategoriesSection h2{font-size:18px;font-weight:800;color:#0f172a;margin:0 0 12px}
+    #storeCategoriesSection .sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(min-width:768px){#storeCategoriesSection .sc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    #storeCategoriesSection .sc-card{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;text-decoration:none;color:#0f172a;font-weight:700;font-size:14px}
+    #storeCategoriesSection .sc-card:hover{border-color:#94a3b8}
+    #storeCategoriesSection .sc-card small{display:block;color:#64748b;font-weight:500;font-size:11px;margin-top:4px}
+    </style>
+    <section id="storeCategoriesSection" aria-label="أقسام المتجر">
+        <h2>تسوق حسب القسم</h2>
+        <div class="sc-grid"><a class="sc-card" href="/category/groceries/">مواد غذائية<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/dairy/">ألبان وبيض<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/frozen/">مجمدات<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/baby/">أطفال<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/baking/">مستحضرات الكيك والحلويات<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/snacks/">شيبسي وسناكس<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/beverages/">مشروبات وعصائر<small>اتفرج على القسم</small></a><a class="sc-card" href="/category/detergents/">منظفات وعناية<small>اتفرج على القسم</small></a></div>
+    </section>
+
     <!-- الفوتر (Footer) -->
     <footer class="bg-white border-t border-slate-200 mt-14">
         <div class="max-w-7xl mx-auto px-4 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
@@ -265,7 +281,8 @@ try{var __c=JSON.parse(localStorage.getItem('al_ameer_config_v5')||'null');windo
                 <span>أرقام الطلبات والتحويل: <strong id="footerPhonesDisplay" dir="ltr" class="text-slate-700">01063796906 / 01550350419</strong></span>
             </div>
         </div>
-    </footer>
+    <div class="max-w-7xl mx-auto px-4 pb-5 text-xs" style="border-top:1px solid #f1f5f9;padding-top:10px"><div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center"><a href="/category/groceries/" style="color:#0f2a5c;font-weight:700">مواد غذائية</a><a href="/category/dairy/" style="color:#0f2a5c;font-weight:700">ألبان وبيض</a><a href="/category/frozen/" style="color:#0f2a5c;font-weight:700">مجمدات</a><a href="/category/baby/" style="color:#0f2a5c;font-weight:700">أطفال</a><a href="/category/baking/" style="color:#0f2a5c;font-weight:700">مستحضرات الكيك والحلويات</a><a href="/category/snacks/" style="color:#0f2a5c;font-weight:700">شيبسي وسناكس</a><a href="/category/beverages/" style="color:#0f2a5c;font-weight:700">مشروبات وعصائر</a><a href="/category/detergents/" style="color:#0f2a5c;font-weight:700">منظفات وعناية</a></div></div>
+</footer>
 
     <!-- ===================================================================== -->
     <!-- درج سلة المشتريات ونموذج إتمام الطلب (Shopping Cart & Checkout Drawer) -->
@@ -3496,4 +3513,27 @@ ${itemsLines}━━━━━━━━━━━━━━
             <div id="productModalBody" class="overflow-y-auto px-4 pb-6"></div>
         </div>
     </div>
+
+    <!-- فتح المتجر على منتج معين من صفحات المنتجات: /?q=اسم المنتج -->
+    <script>
+    (function () {
+        function applyQuery() {
+            try {
+                var q = new URLSearchParams(location.search).get('q');
+                if (!q) return false;
+                var input = document.getElementById('desktopSearchInput') || document.querySelector('input[type="text"]');
+                if (input) { input.value = q; }
+                if (typeof window.handleSearch === 'function') { window.handleSearch(q); return true; }
+                return false;
+            } catch (e) { return false; }
+        }
+        function retry(n) {
+            if (applyQuery() || n <= 0) return;
+            setTimeout(function () { retry(n - 1); }, 700);
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { retry(4); });
+        } else { retry(4); }
+    })();
+    </script>
 </body></html>
