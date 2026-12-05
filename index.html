@@ -892,14 +892,14 @@ try{var __c=JSON.parse(localStorage.getItem('al_ameer_config_v5')||'null');windo
     <!-- المنطق البرمجي الكامل وربط Firebase (Application Logic & Firestore)     -->
     <!-- ===================================================================== -->
     <script type="module">
-        let initializeApp, getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy, limit, where, startAfter, getAggregateFromServer, sum, count;
+        let initializeApp, getAuth, setPersistence, browserSessionPersistence, signInAnonymously, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy, limit, where, startAfter, getAggregateFromServer, sum, count;
         let fbLibsPromise = null;
         function loadFirebaseLibs() {
             if (!fbLibsPromise) {
                 const B = 'https://www.gstatic.com/firebasejs/11.6.1/';
                 fbLibsPromise = Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]).then(function (m) {
                     ({ initializeApp } = m[0]);
-                    ({ getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } = m[1]);
+                    ({ getAuth, setPersistence, browserSessionPersistence, signInAnonymously, signInWithEmailAndPassword, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } = m[1]);
                     ({ getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, orderBy, limit, where, startAfter, getAggregateFromServer, sum, count } = m[2]);
                 });
             }
@@ -2668,6 +2668,7 @@ ${itemsLines}━━━━━━━━━━━━━━
             const entered = document.getElementById('adminPassInput').value.trim();
             try {
                 if (!auth) throw new Error('offline');
+                try { await setPersistence(auth, browserSessionPersistence); } catch (e) {}
                 const cred = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, entered);
                 state.user = cred.user;
                 state.isAdmin = true;
