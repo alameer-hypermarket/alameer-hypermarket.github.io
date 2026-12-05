@@ -1890,7 +1890,7 @@ try{var __c=JSON.parse(localStorage.getItem('al_ameer_config_v5')||'null');windo
         }
 
         function formatEgyptWhatsApp(rawPhone) {
-            let clean = String(rawPhone || '').replace(/[\s\-\+\(\)]/g, '');
+            let clean = String(rawPhone || '').replace(/[^0-9]/g, '');
             if (/^01[0125][0-9]{8}$/.test(clean)) return '2' + clean;
             return clean;
         }
@@ -1994,15 +1994,18 @@ try{var __c=JSON.parse(localStorage.getItem('al_ameer_config_v5')||'null');windo
 
 
             const transferList = document.getElementById('checkoutTransferNumbersList');
-            transferList.innerHTML = [p1, p2].filter(Boolean).map(num => `
+            transferList.innerHTML = [p1, p2].filter(Boolean).map(num => {
+                const numSafe = escH(String(num).replace(/[^0-9]/g, '') || String(num));
+                return `
                 <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-primary-100">
-                    <span dir="ltr" class="font-extrabold text-slate-900 text-xs sm:text-sm">${num}</span>
-                    <button type="button" onclick="copyTextValue('${num}')"
+                    <span dir="ltr" class="font-extrabold text-slate-900 text-xs sm:text-sm">${numSafe}</span>
+                    <button type="button" onclick="copyTextValue('${numSafe}')"
                         class="text-[11px] font-bold bg-primary-50 hover:bg-primary-100 text-primary-700 px-2.5 py-1 rounded-md cursor-pointer">
                         نسخ الرقم
                     </button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // =====================================================================
@@ -3324,7 +3327,7 @@ ${itemsLines}━━━━━━━━━━━━━━
                     PROOF_ROWS.push([archFmt(d), g.c, g.t]); tc += g.c; tt += g.t;
                     if (g.c) rows += '<tr><td class="py-0.5">' + archFmt(d) + '</td><td>' + g.c + '</td><td>' + Number(g.t).toLocaleString('en-US') + '</td></tr>';
                 }
-                out.innerHTML = '<div class="mb-1">الفترة: ' + f + ' إلى ' + t + ' — عدد الطلبات: <b>' + tc + '</b> — إجمالي المبيعات: <b>' + Number(tt).toLocaleString('en-US') + ' ج.م</b></div>' +
+                out.innerHTML = '<div class="mb-1">الفترة: ' + escH(f) + ' إلى ' + escH(t) + ' — عدد الطلبات: <b>' + tc + '</b> — إجمالي المبيعات: <b>' + Number(tt).toLocaleString('en-US') + ' ج.م</b></div>' +
                     '<table class="w-full text-right"><thead><tr class="text-slate-400"><th>اليوم</th><th>الطلبات</th><th>الإجمالي (ج.م)</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">مفيش طلبات في الفترة دي.</td></tr>') + '</tbody></table>' +
                     '<div class="mt-1 text-slate-400">أُنشئ من سجل الطلبات المحفوظ على قاعدة البيانات في ' + new Date().toLocaleString('en-GB') + '</div>';
             } catch (e) { console.error(e); out.textContent = 'تعذر التحميل.'; }
@@ -3412,7 +3415,7 @@ ${itemsLines}━━━━━━━━━━━━━━
                         <p class="text-[11px] text-slate-400">${order.date}</p>
                     </div>
                     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
-                        <span class="font-extrabold text-slate-900 text-base">${order.total} ج.م</span>
+                        <span class="font-extrabold text-slate-900 text-base">${E(order.total)} ج.م</span>
                         ${order.deliveryPending ? '<span class="text-[11px] font-bold text-amber-700 bg-amber-50 rounded px-2 py-0.5">التوصيل لسه متحددش</span>' : '<span class="text-[11px] text-slate-500">منها توصيل ' + (Number(order.deliveryFee) || 0) + ' ج.م</span>'}
                         <div class="flex items-center gap-1">
                             <input type="number" min="0" id="delFee_${order.orderNum}" value="${order.deliveryPending ? '' : (Number(order.deliveryFee) || 0)}" placeholder="سعر التوصيل" class="w-24 border border-slate-200 rounded-lg px-2 py-1 text-xs text-center outline-none">
@@ -3420,7 +3423,7 @@ ${itemsLines}━━━━━━━━━━━━━━
                         </div>
                         ${order.deliveryPending ? '' : `<a href="https://wa.me/${formatEgyptWhatsApp(order.customerPhone)}?text=${encodeURIComponent(order.customerMessage || '')}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-green-700 hover:underline">إرسال الإجمالي للعميل ↗</a>`}
                         <button type="button" onclick="shareOrderInvoice('${order.orderNum}')" class="text-xs font-bold text-white bg-green-700 rounded-lg px-2.5 py-1">🧾 فاتورة صورة + العنوان للواتساب</button>
-                        <a href="https://wa.me/${formatEgyptWhatsApp(primary)}?text=${encodeURIComponent(order.messageText)}"
+                        <a href="https://wa.me/${E(formatEgyptWhatsApp(primary))}?text=${encodeURIComponent(order.messageText)}"
                            target="_blank" rel="noopener noreferrer"
                            class="text-xs font-bold text-primary-700 hover:underline">
                             فتح في واتساب ↗
