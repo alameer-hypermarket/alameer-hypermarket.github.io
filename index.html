@@ -2587,7 +2587,12 @@ ${itemsLines}━━━━━━━━━━━━━━
                 catch (e) { console.error('receipt save error', e); }
             }
             if (receiptImg) window.clearReceipt();
-            notifyTelegram('order', { text: messageText });
+            notifyTelegram('order', {
+                order: {
+                    num: orderNum, name, phone, address, landmark, notes, pay: payMethod,
+                    items: entries.map(([idStr, qty]) => ({ id: String(idStr), qty: Number(qty) }))
+                }
+            });
 
             const { primary, secondary } = getPrimaryAndSecondaryPhones();
             const waPrimaryUrl = `https://wa.me/${formatEgyptWhatsApp(primary)}?text=${encodeURIComponent(messageText)}`;
@@ -3369,6 +3374,12 @@ ${itemsLines}━━━━━━━━━━━━━━
 
         function renderAdminOrders() {
             const container = document.getElementById('adminOrdersList');
+            const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const safeOrders = state.orders.map(o => Object.assign({}, o, {
+                orderNum: E(o.orderNum), customerName: E(o.customerName), customerPhone: E(o.customerPhone),
+                paymentMethod: E(o.paymentMethod), zoneName: E(o.zoneName), address: E(o.address),
+                landmark: E(o.landmark), notes: E(o.notes), itemsSummary: E(o.itemsSummary), date: E(o.date)
+            }));
 
             document.getElementById('adminOrdersCountBadge').textContent = state.orders.length;
 
@@ -3383,7 +3394,7 @@ ${itemsLines}━━━━━━━━━━━━━━
 
             const { primary } = getPrimaryAndSecondaryPhones();
 
-            container.innerHTML = state.orders.map(order => `
+            container.innerHTML = safeOrders.map(order => `
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1 text-xs">
                         <div class="flex flex-wrap items-center gap-2">
